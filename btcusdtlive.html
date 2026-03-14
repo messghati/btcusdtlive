@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>BTC/USDT Live Enhanced - Points Forts & Targets Serrés</title>
+
+<style>
+body {
+  background:#0d0d0d;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+  font-family:Arial;
+  margin:20px;
+}
+
+.dashboard {
+  background:#1a1a1a;
+  padding:25px 40px;
+  border-radius:15px;
+  width:800px;
+  color:white;
+  box-shadow:0 0 20px cyan;
+}
+
+h2 {
+  text-align:center;
+  color:cyan;
+  margin-bottom:20px;
+}
+
+.row {
+  display:flex;
+  justify-content:space-between;
+  margin:8px 0;
+}
+
+.bid { color:lime; }
+.ask { color:red; }
+
+.signal {
+  text-align:center;
+  font-size:26px;
+  margin-top:20px;
+  padding:10px;
+  border-radius:8px;
+  background:#2a2a2a;
+}
+
+.buy { 
+  color:black;
+  background:gold;
+  font-weight:bold;
+}
+.sell { 
+  color:black;
+  background:orange;
+  font-weight:bold;
+}
+
+.dual-column {
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  margin-top:15px;
+}
+
+.column {
+  flex:1;
+}
+
+.column-header {
+  text-align:center;
+  font-weight:bold;
+  margin-bottom:10px;
+  padding:8px;
+  border-radius:5px;
+}
+
+.bid-header {
+  background:rgba(0,255,0,0.2);
+  color:lime;
+}
+
+.ask-header {
+  background:rgba(255,0,0,0.2);
+  color:red;
+}
+
+.top-row {
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+  padding:5px 8px;
+  border-bottom:1px solid #3a3a3a;
+  background:#2a2a2a;
+  margin:2px 0;
+  border-radius:4px;
+}
+
+.top-price {
+  font-weight:bold;
+}
+
+.top-volume {
+  color:#ffd700;
+}
+
+.filter-section {
+  background:#2a2a2a;
+  padding:15px;
+  border-radius:8px;
+  margin:15px 0;
+}
+
+.filter-title {
+  color:cyan;
+  margin-bottom:10px;
+  font-weight:bold;
+  text-align:center;
+}
+
+.filter-control {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.filter-control label {
+  color:#aaa;
+  font-size:14px;
+}
+
+.filter-control input[type=range] {
+  width: 180px;
+  background: #1a1a1a;
+  accent-color: cyan;
+}
+
+.filter-control span {
+  width: 50px;
+  text-align: right;
+  color: cyan;
+  font-weight: bold;
+}
+
+.range-display {
+  text-align:center;
+  color:#ffd700;
+  font-size:16px;
+  margin-top:10px;
+  padding:8px;
+  background:#1a1a1a;
+  border-radius:5px;
+}
+
+.current-price-highlight {
+  color:cyan;
+  font-weight:bold;
+  font-size:20px;
+}
+
+.walls-section {
+  margin-top:20px;
+  background:#1e3a3a;
+  padding:15px;
+  border-radius:8px;
+  border-left:4px solid gold;
+}
+
+.walls-header {
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+  color:gold;
+  font-weight:bold;
+}
+
+.walls-container {
+  display:flex;
+  gap:15px;
+}
+
+.support-box {
+  flex:1;
+  background:#1a2a1a;
+  padding:12px;
+  border-radius:5px;
+  border-left:3px solid lime;
+}
+
+.resistance-box {
+  flex:1;
+  background:#2a1a1a;
+  padding:12px;
+  border-radius:5px;
+  border-left:3px solid #ff6b6b;
+}
+
+.wall-item {
+  display:flex;
+  justify-content:space-between;
+  margin:5px 0;
+  font-size:13px;
+  padding:4px;
+  background:rgba(0,0,0,0.3);
+  border-radius:3px;
+}
+
+/* Support PRIX MAX (support le plus haut/proche) - Vert clair lumineux */
+.wall-item.support-max-price {
+  background: #7fff7f;  /* Vert clair lumineux */
+  color: #000000;
+  border-left: 3px solid #ffffff;
+  font-weight: bold;
+}
+
+/* Résistance PRIX MIN (résistance la plus basse/proche) - Orange/rouge clair */
+.wall-item.resistance-min-price {
+  background: #ff9966;  /* Orange clair */
+  color: #000000;
+  border-left: 3px solid #ffffff;
+  font-weight: bold;
+}
+
+.volume-high {
+  color:gold;
+  font-weight:bold;
+}
+
+/* Ajustement couleur volume pour les items highlightés */
+.wall-item.support-max-price .volume-high,
+.wall-item.resistance-min-price .volume-high {
+  color: #000000;
+}
+
+.distance-badge {
+  color:#888;
+  font-size:11px;
+}
+
+/* Ajustement distance badge pour items highlightés */
+.wall-item.support-max-price .distance-badge,
+.wall-item.resistance-min-price .distance-badge {
+  color: #333333;
+}
+
+.zones-section {
+  margin-top:15px;
+  background:#2a2a2a;
+  padding:15px;
+  border-radius:8px;
+}
+
+.zones-title {
+  color:#ffd700;
+  font-size:14px;
+  margin-bottom:10px;
+  font-weight:bold;
+}
+
+.zones-container {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.zone-tag {
+  padding:5px 12px;
+  border-radius:15px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.zone-buy {
+  background:#1a3a1a;
+  border-left:3px solid lime;
+  color:lime;
+}
+
+.zone-sell {
+  background:#3a1a1a;
+  border-left:3px solid #ff6b6b;
+  color:#ff6b6b;
+}
+
+.stats-mini {
+  display:flex;
+  justify-content:space-between;
+  background:#1a1a1a;
+  padding:10px;
+  border-radius:5px;
+  margin:10px 0;
+  font-size:13px;
+}
+
+.stat-item {
+  text-align:center;
+}
+
+.stat-label {
+  color:#888;
+  font-size:11px;
+}
+
+.stat-value {
+  color:cyan;
+  font-weight:bold;
+  font-size:14px;
+}
+
+.note {
+  text-align:center;
+  color:#888;
+  font-size:12px;
+  margin-top:10px;
+  font-style:italic;
+}
+
+.progress-bar {
+  width:100%;
+  height:4px;
+  background:#333;
+  border-radius:2px;
+  margin-top:5px;
+}
+
+.progress-fill {
+  height:100%;
+  background:lime;
+  border-radius:2px;
+}
+.signal.buy {
+  color: #32CD32;
+}
+.signal.sell {
+  color: #FF0000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="dashboard">
+<h2>🎯 BTC/USDT - POINTS FORTS & TARGETS SERRÉS</h2>
+
+<div class="row"><span>📅 Date/Heure:</span><span id="time"></span></div>
+<div class="row"><span>💰 Prix Actuel:</span><span id="price" class="current-price-highlight"></span></div>
+<div class="row"><span>🟢 Best Bid:</span><span id="bid" class="bid"></span></div>
+<div class="row"><span>🔴 Best Ask:</span><span id="ask" class="ask"></span></div>
+<div class="row"><span>📊 Spread:</span><span id="spread"></span></div>
+<div class="row"><span>⚖️ Bid/Ask Ratio:</span><span id="ratio"></span></div>
+
+<!-- STATS RAPIDES -->
+<div class="stats-mini">
+  <div class="stat-item">
+    <div class="stat-label">Volume Bid (zone)</div>
+    <div class="stat-value" id="bidVolumeStats">0</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Volume Ask (zone)</div>
+    <div class="stat-value" id="askVolumeStats">0</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Déséquilibre</div>
+    <div class="stat-value" id="imbalanceStats">0%</div>
+  </div>
+</div>
+<!-- SIGNAL -->
+<div class="signal" id="signal">Signal: --</div>
+<div class="note">* Mise à jour en temps réel - Les murs > seuil sont mis en évidence</div>
+<!-- FILTRES -->
+<div class="filter-section">
+  <div class="filter-title">🔍 PARAMÈTRES D'ANALYSE</div>
+  
+  <div class="filter-control">
+    <label>Nombre d'éléments:</label>
+    <select id="itemCount">
+      <option value="5">5</option>
+      <option value="10" selected>10</option>
+      <option value="15">15</option>
+      <option value="20">20</option>
+    </select>
+  </div>
+
+  <div class="filter-control">
+    <label>Zone d'analyse (%):</label>
+    <input type="range" id="rangeSlider" min="0.25" max="10" step="0.25" value="1">
+    <span id="rangeValue">1.00%</span>
+  </div>
+
+  <div class="filter-control">
+    <label>Seuil mur (BTC):</label>
+    <select id="wallThreshold">
+      <option value="5">5 BTC</option>
+      <option value="10" selected>10 BTC</option>
+      <option value="20">20 BTC</option>
+      <option value="50">50 BTC</option>
+    </select>
+  </div>
+
+  <div id="rangeDisplay" class="range-display">
+    Analyse: ±<span id="rangePercentDisplay">1.00</span>% autour de <span id="currentPriceForRange">---</span> (Intervalle: <span id="rangeInterval">---</span>)
+  </div>
+</div>
+
+<!-- CIBLES FORTES (WALLS) -->
+<div class="walls-section">
+  <div class="walls-header">
+    <span>🏰 MURS D'ORDRES SIGNIFICATIFS</span>
+    <span style="font-size:12px;" id="wallCount">Recherche...</span>
+  </div>
+  
+  <div class="walls-container">
+    <!-- Supports (Bids forts) -->
+    <div class="support-box">
+      <div style="display:flex; align-items:center; gap:5px; margin-bottom:8px;">
+        <span>🛡️ SUPPORTS FORTS</span>
+        <span style="font-size:11px; color:#888;">(Achats)</span>
+      </div>
+      <div id="strongBids"></div>
+    </div>
+    
+    <!-- Résistances (Asks forts) -->
+    <div class="resistance-box">
+      <div style="display:flex; align-items:center; gap:5px; margin-bottom:8px;">
+        <span>⚔️ RÉSISTANCES FORTES</span>
+        <span style="font-size:11px; color:#888;">(Ventes)</span>
+      </div>
+      <div id="strongAsks"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ZONES L'IQUIDITÉ ET TARGETS SERRÉS -->
+<div class="zones-section">
+  <div class="zones-title">🎯 TARGETS SERRÉS (0.1%, 0.25%, 0.5%)</div>
+  <div id="liquidityZones" class="zones-container"></div>
+  
+  <!-- Barre de force relative -->
+  <div style="margin-top:15px;">
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:#888;">
+      <span>Force Achat</span>
+      <span>Force Vente</span>
+    </div>
+    <div style="display:flex; gap:2px; height:8px; margin-top:3px;">
+      <div id="bidForceBar" style="background:lime; height:100%; border-radius:4px 0 0 4px;"></div>
+      <div id="askForceBar" style="background:#ff6b6b; height:100%; border-radius:0 4px 4px 0;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER BOOK DÉTAILLÉ -->
+<div class="dual-column">
+  <div class="column">
+    <div class="column-header bid-header">📖 BIDS (Ordres d'achat)</div>
+    <div id="topBids"></div>
+  </div>
+  <div class="column">
+    <div class="column-header ask-header">📖 ASKS (Ordres de vente)</div>
+    <div id="topAsks"></div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ==================== CONFIGURATION ====================
+let bids = {};
+let asks = {};
+let currentPrice = 0;
+
+// Éléments du DOM
+const rangeSlider = document.getElementById('rangeSlider');
+const rangeValue = document.getElementById('rangeValue');
+const rangePercentDisplay = document.getElementById('rangePercentDisplay');
+const rangeInterval = document.getElementById('rangeInterval');
+const itemCount = document.getElementById('itemCount');
+const wallThreshold = document.getElementById('wallThreshold');
+const rangeDisplay = document.getElementById('rangeDisplay');
+const currentPriceForRange = document.getElementById('currentPriceForRange');
+
+// Mettre à jour l'affichage du slider
+rangeSlider.addEventListener('input', function() {
+  rangeValue.textContent = this.value + '%';
+  rangePercentDisplay.textContent = this.value;
+  updateDashboard();
+});
+
+// Gestionnaires d'événements
+[itemCount, wallThreshold].forEach(element => {
+  element.addEventListener('change', updateDashboard);
+});
+
+// ==================== CHARGEMENT SNAPSHOT ====================
+async function loadSnapshot() {
+  try {
+    const res = await fetch("https://api.binance.com/api/v3/depth?symbol=BTCUSDT&limit=10000");
+    const data = await res.json();
+
+    data.bids.forEach(([p,q]) => {
+      const price = parseFloat(p);
+      const quantity = parseFloat(q);
+      if (!isNaN(price) && !isNaN(quantity) && quantity > 0) {
+        bids[price] = quantity;
+      }
+    });
+    
+    data.asks.forEach(([p,q]) => {
+      const price = parseFloat(p);
+      const quantity = parseFloat(q);
+      if (!isNaN(price) && !isNaN(quantity) && quantity > 0) {
+        asks[price] = quantity;
+      }
+    });
+
+    startWebSocket();
+    updateDashboard();
+  } catch (error) {
+    console.error("Erreur de chargement:", error);
+  }
+}
+
+// ==================== WEBSOCKET ====================
+function startWebSocket() {
+  const ws = new WebSocket("wss://stream.binance.com:9443/ws/btcusdt@depth@100ms");
+
+  ws.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+
+    if (data.b) {
+      data.b.forEach(([price, qty]) => {
+        const p = parseFloat(price);
+        const q = parseFloat(qty);
+        if (!isNaN(p)) {
+          if (q === 0 || isNaN(q)) {
+            delete bids[p];
+          } else {
+            bids[p] = q;
+          }
+        }
+      });
+    }
+
+    if (data.a) {
+      data.a.forEach(([price, qty]) => {
+        const p = parseFloat(price);
+        const q = parseFloat(qty);
+        if (!isNaN(p)) {
+          if (q === 0 || isNaN(q)) {
+            delete asks[p];
+          } else {
+            asks[p] = q;
+          }
+        }
+      });
+    }
+
+    updateDashboard();
+  };
+
+  ws.onerror = (error) => console.error("WebSocket error:", error);
+  ws.onopen = () => console.log("WebSocket connected");
+}
+
+// ==================== FONCTIONS D'ANALYSE ====================
+
+// 1️⃣ Détection des murs d'ordres
+function detectWalls(bids, asks, currentPrice, rangePercent, threshold) {
+  const range = currentPrice * (rangePercent / 100);
+  const minPrice = currentPrice - range;
+  const maxPrice = currentPrice + range;
+  
+  let bidWalls = [];
+  let askWalls = [];
+  
+  // Analyser les bids
+  Object.entries(bids)
+    .filter(([price, vol]) => {
+      const p = parseFloat(price);
+      return p >= minPrice && p <= maxPrice && vol > threshold;
+    })
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .forEach(([price, vol]) => {
+      bidWalls.push({
+        price: parseFloat(price),
+        volume: vol,
+        distance: ((parseFloat(price) - currentPrice) / currentPrice * 100).toFixed(2)
+      });
+    });
+  
+  // Analyser les asks
+  Object.entries(asks)
+    .filter(([price, vol]) => {
+      const p = parseFloat(price);
+      return p >= minPrice && p <= maxPrice && vol > threshold;
+    })
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .forEach(([price, vol]) => {
+      askWalls.push({
+        price: parseFloat(price),
+        volume: vol,
+        distance: ((parseFloat(price) - currentPrice) / currentPrice * 100).toFixed(2)
+      });
+    });
+  
+  return { bidWalls, askWalls };
+}
+
+// 2️⃣ Calcul des targets serrés
+function calculateTightTargets(bids, asks, currentPrice) {
+  const targets = {
+    buy: [],
+    sell: []
+  };
+  
+  // Targets ultra serrés (0.1%, 0.25%, 0.5%)
+  const tightRanges = [0.001, 0.0025, 0.005];
+  
+  tightRanges.forEach(range => {
+    const priceRange = currentPrice * range;
+    
+    // Meilleur support proche (achat)
+    let bestBidSupport = { price: 0, volume: 0 };
+    Object.entries(bids).forEach(([price, vol]) => {
+      const p = parseFloat(price);
+      if (p < currentPrice && (currentPrice - p) <= priceRange && vol > bestBidSupport.volume) {
+        bestBidSupport = { price: p, volume: vol };
+      }
+    });
+    
+    if (bestBidSupport.volume > 0) {
+      targets.buy.push({
+        price: bestBidSupport.price,
+        volume: bestBidSupport.volume,
+        distance: ((currentPrice - bestBidSupport.price) / currentPrice * 100).toFixed(2),
+        range: (range * 100).toFixed(1) + '%'
+      });
+    }
+    
+    // Meilleure résistance proche (vente)
+    let bestAskResistance = { price: 0, volume: 0 };
+    Object.entries(asks).forEach(([price, vol]) => {
+      const p = parseFloat(price);
+      if (p > currentPrice && (p - currentPrice) <= priceRange && vol > bestAskResistance.volume) {
+        bestAskResistance = { price: p, volume: vol };
+      }
+    });
+    
+    if (bestAskResistance.volume > 0) {
+      targets.sell.push({
+        price: bestAskResistance.price,
+        volume: bestAskResistance.volume,
+        distance: ((bestAskResistance.price - currentPrice) / currentPrice * 100).toFixed(2),
+        range: (range * 100).toFixed(1) + '%'
+      });
+    }
+  });
+  
+  return targets;
+}
+
+// 3️⃣ Obtenir les tops dans l'intervalle
+function getTopInRange(data, currentPrice, rangePercent, sortByVolume = true) {
+  if (!currentPrice) return [];
+
+  const range = currentPrice * (rangePercent / 100);
+  const minPrice = currentPrice - range;
+  const maxPrice = currentPrice + range;
+
+  let items = Object.entries(data)
+    .map(([price, volume]) => ({
+      price: parseFloat(price),
+      volume: volume
+    }))
+    .filter(item => 
+      item.volume > 0 && 
+      item.price >= minPrice && 
+      item.price <= maxPrice
+    );
+
+  if (sortByVolume) {
+    items.sort((a, b) => b.volume - a.volume);
+  } else {
+    items.sort((a, b) => a.price - b.price);
+  }
+
+  const count = parseInt(itemCount.value);
+  return items.slice(0, count);
+}
+
+// 4️⃣ Calcul du déséquilibre
+function calculateImbalance(bidVolume, askVolume) {
+  if (bidVolume + askVolume === 0) return 0;
+  return ((bidVolume - askVolume) / (bidVolume + askVolume) * 100).toFixed(1);
+}
+
+// ==================== MISE À JOUR UI ====================
+function updateDashboard() {
+  if (!bids || !asks) return;
+
+  const bidPrices = Object.keys(bids)
+    .map(Number)
+    .filter(p => !isNaN(p) && bids[p] > 0)
+    .sort((a,b) => b - a);
+    
+  const askPrices = Object.keys(asks)
+    .map(Number)
+    .filter(p => !isNaN(p) && asks[p] > 0)
+    .sort((a,b) => a - b);
+
+  if (bidPrices.length === 0 || askPrices.length === 0) return;
+
+  const bestBid = bidPrices[0];
+  const bestAsk = askPrices[0];
+  currentPrice = (bestAsk + bestBid) / 2;
+
+  const rangePercent = parseFloat(rangeSlider.value);
+  const threshold = parseFloat(wallThreshold.value);
+  const range = currentPrice * (rangePercent / 100);
+
+  // Calcul des volumes dans la zone
+  let bidVolume = 0;
+  let askVolume = 0;
+
+  bidPrices.forEach(p => {
+    if (Math.abs(p - currentPrice) <= range) {
+      bidVolume += bids[p] || 0;
+    }
+  });
+
+  askPrices.forEach(p => {
+    if (Math.abs(p - currentPrice) <= range) {
+      askVolume += asks[p] || 0;
+    }
+  });
+
+  bidVolume = Math.round(bidVolume * 100) / 100;
+  askVolume = Math.round(askVolume * 100) / 100;
+
+  // Calculs divers
+  const spread = bestAsk && bestBid && bestAsk > bestBid ? (bestAsk - bestBid).toFixed(2) : "N/A";
+  const ratio = askVolume > 0 ? (bidVolume / askVolume).toFixed(2) : "N/A";
+  const imbalance = calculateImbalance(bidVolume, askVolume);
+
+  // Mise à jour UI principale
+  document.getElementById("time").textContent = new Date().toLocaleString();
+  document.getElementById("price").textContent = currentPrice.toFixed(2);
+  document.getElementById("bid").textContent = `${bestBid.toFixed(2)} | Vol ${bidVolume.toFixed(2)}`;
+  document.getElementById("ask").textContent = `${bestAsk.toFixed(2)} | Vol ${askVolume.toFixed(2)}`;
+  document.getElementById("spread").textContent = spread;
+  document.getElementById("ratio").textContent = ratio;
+  
+  // Stats
+  document.getElementById("bidVolumeStats").textContent = bidVolume.toFixed(2) + ' BTC';
+  document.getElementById("askVolumeStats").textContent = askVolume.toFixed(2) + ' BTC';
+  document.getElementById("imbalanceStats").textContent = (imbalance > 0 ? '+' : '') + imbalance + '%';
+  
+  // Barre de force
+  const totalVol = bidVolume + askVolume;
+  const bidPercent = totalVol > 0 ? (bidVolume / totalVol * 100) : 50;
+  document.getElementById("bidForceBar").style.width = bidPercent + '%';
+  document.getElementById("askForceBar").style.width = (100 - bidPercent) + '%';
+
+  // Affichage plage avec intervalle
+  currentPriceForRange.textContent = currentPrice.toFixed(2);
+  const minPriceRange = currentPrice - range;
+  const maxPriceRange = currentPrice + range;
+  rangeInterval.textContent = `${minPriceRange.toFixed(2)} - ${maxPriceRange.toFixed(2)}`;
+  rangeDisplay.innerHTML = `Analyse: ±${rangePercent}% autour de <span style="color:cyan">${currentPrice.toFixed(2)}</span> (Intervalle: ${minPriceRange.toFixed(2)} - ${maxPriceRange.toFixed(2)})`;
+
+  // Détection des murs
+  const { bidWalls, askWalls } = detectWalls(bids, asks, currentPrice, rangePercent, threshold);
+  document.getElementById("wallCount").textContent = `Murs: ${bidWalls.length + askWalls.length}`;
+
+  // Affichage supports forts avec mise en évidence du PRIX MAXIMUM (support le plus haut/proche)
+  let strongBidsHtml = '';
+  if (bidWalls.length > 0) {
+    // Trouver le prix MAXIMUM parmi les supports
+    const maxPrice = Math.max(...bidWalls.map(w => w.price));
+    
+    bidWalls.forEach((wall, i) => {
+      // Appliquer la classe spéciale seulement pour le prix maximum
+      const priceClass = (wall.price === maxPrice) ? 'support-max-price' : '';
+      
+      strongBidsHtml += `
+        <div class="wall-item ${priceClass}">
+          <span><span style="color:#888;">#${i+1}</span> $${wall.price.toFixed(2)}</span>
+          <span class="volume-high">${wall.volume.toFixed(3)} BTC</span>
+          <span class="distance-badge">${wall.distance}%</span>
+        </div>`;
+    });
+  } else {
+    strongBidsHtml = '<div style="color:#666; text-align:center;">Aucun mur détecté</div>';
+  }
+  document.getElementById('strongBids').innerHTML = strongBidsHtml;
+
+  // Affichage résistances fortes avec mise en évidence du PRIX MINIMUM (résistance la plus basse/proche)
+  let strongAsksHtml = '';
+  if (askWalls.length > 0) {
+    // Trouver le prix MINIMUM parmi les résistances
+    const minPrice = Math.min(...askWalls.map(w => w.price));
+    
+    askWalls.forEach((wall, i) => {
+      // Appliquer la classe spéciale seulement pour le prix minimum
+      const priceClass = (wall.price === minPrice) ? 'resistance-min-price' : '';
+      
+      strongAsksHtml += `
+        <div class="wall-item ${priceClass}">
+          <span><span style="color:#888;">#${i+1}</span> $${wall.price.toFixed(2)}</span>
+          <span class="volume-high">${wall.volume.toFixed(3)} BTC</span>
+          <span class="distance-badge">+${wall.distance}%</span>
+        </div>`;
+    });
+  } else {
+    strongAsksHtml = '<div style="color:#666; text-align:center;">Aucun mur détecté</div>';
+  }
+  document.getElementById('strongAsks').innerHTML = strongAsksHtml;
+
+  // Targets serrés
+  const tightTargets = calculateTightTargets(bids, asks, currentPrice);
+  
+  let zonesHtml = '';
+  tightTargets.buy.forEach(target => {
+    zonesHtml += `<span class="zone-tag zone-buy">ACHAT $${target.price.toFixed(0)} (↓${target.distance}%)</span>`;
+  });
+  tightTargets.sell.forEach(target => {
+    zonesHtml += `<span class="zone-tag zone-sell">VENTE $${target.price.toFixed(0)} (↑${target.distance}%)</span>`;
+  });
+  
+  if (zonesHtml === '') {
+    zonesHtml = '<span style="color:#666;">Aucune zone forte à très courte distance</span>';
+  }
+  document.getElementById('liquidityZones').innerHTML = zonesHtml;
+
+  // Top Bids détaillés
+  const topBids = getTopInRange(bids, currentPrice, rangePercent);
+  let topBidsHtml = '';
+  topBids.forEach((item, index) => {
+    const distance = ((item.price - currentPrice) / currentPrice * 100).toFixed(2);
+    const isWall = item.volume > threshold;
+    topBidsHtml += `
+      <div class="top-row" style="${isWall ? 'border-left:3px solid gold; background:#2a3a2a;' : ''}">
+        <span class="top-price">${index + 1}. $${item.price.toFixed(2)}</span>
+        <span>
+          <span class="top-volume" style="${isWall ? 'color:gold; font-weight:bold;' : ''}">${item.volume.toFixed(4)} BTC</span>
+          <span style="color:#888; margin-left:5px; font-size:11px;">${distance}%</span>
+        </span>
+      </div>
+    `;
+  });
+  if (topBids.length === 0) topBidsHtml = '<div class="top-row">Aucune donnée</div>';
+  document.getElementById("topBids").innerHTML = topBidsHtml;
+
+  // Top Asks détaillés
+  const topAsks = getTopInRange(asks, currentPrice, rangePercent);
+  let topAsksHtml = '';
+  topAsks.forEach((item, index) => {
+    const distance = ((item.price - currentPrice) / currentPrice * 100).toFixed(2);
+    const isWall = item.volume > threshold;
+    topAsksHtml += `
+      <div class="top-row" style="${isWall ? 'border-left:3px solid gold; background:#3a2a2a;' : ''}">
+        <span class="top-price">${index + 1}. $${item.price.toFixed(2)}</span>
+        <span>
+          <span class="top-volume" style="${isWall ? 'color:gold; font-weight:bold;' : ''}">${item.volume.toFixed(4)} BTC</span>
+          <span style="color:#888; margin-left:5px; font-size:11px;">+${distance}%</span>
+        </span>
+      </div>
+    `;
+  });
+  if (topAsks.length === 0) topAsksHtml = '<div class="top-row">Aucune donnée</div>';
+  document.getElementById("topAsks").innerHTML = topAsksHtml;
+
+  // Signal
+  const signal = document.getElementById("signal");
+  const ratioNum = parseFloat(ratio);
+  if (!isNaN(ratioNum)) {
+    if (ratioNum > 1.2) {
+      signal.textContent = "🔥 SIGNAL FORT: ACHAT (Bullish)";
+      signal.className = "signal buy";
+    } else if (ratioNum < 0.8) {
+      signal.textContent = "⚠️ SIGNAL FORT: VENTE (Bearish)";
+      signal.className = "signal sell";
+    } else {
+      signal.textContent = "⚖️ SIGNAL: NEUTRE";
+      signal.className = "signal";
+    }
+  } else {
+    signal.textContent = "Signal: --";
+    signal.className = "signal";
+  }
+}
+
+// ==================== DÉMARRAGE ====================
+loadSnapshot();
+</script>
+
+</body>
+</html>
